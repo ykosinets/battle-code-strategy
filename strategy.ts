@@ -1,5 +1,7 @@
+import type { Action, StrategyState, Heading } from './battle-code';
+
 // Push your best working version to main before the event countdown reaches zero.
-function strategy(state) {
+export function strategy(state: StrategyState): Action {
   const { self, enemyBases, sensors, map, directions } = state;
   // Raider: fire at an exposed enemy, otherwise breach their base.
   if (sensors.shot.kind === 'tank' ||
@@ -10,13 +12,15 @@ function strategy(state) {
     Math.abs(a.x - self.x) + Math.abs(a.y - self.y) -
     Math.abs(b.x - self.x) - Math.abs(b.y - self.y))[0];
 
+  if (!target) return { type: 'wait' };
+
   // Plan through brick (two actions) and around concrete.
-  const queue = [{ x: self.x, y: self.y, cost: 0, first: null }];
+  const queue: { x: number; y: number; cost: number; first: Heading | null }[] = [{ x: self.x, y: self.y, cost: 0, first: null }];
   const costs = new Map([[self.x + ',' + self.y, 0]]);
   const delta = [[0, -1], [1, 0], [0, 1], [-1, 0]];
   while (queue.length) {
     queue.sort((a, b) => a.cost - b.cost);
-    const node = queue.shift();
+    const node = queue.shift()!;
     if (node.x === target.x && node.y === target.y) {
       const direction = node.first;
       if (direction === null) return { type: 'wait' };
@@ -34,7 +38,7 @@ function strategy(state) {
       const key = x + ',' + y;
       if (cost >= (costs.get(key) ?? Infinity)) continue;
       costs.set(key, cost);
-      queue.push({ x, y, cost, first: node.first ?? d });
+      queue.push({ x, y, cost, first: node.first ?? d as Heading });
     }
   }
   return { type: 'wait' };
