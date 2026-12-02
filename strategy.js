@@ -1,3 +1,4 @@
+// Push your best working version to main before the event countdown reaches zero.
 function strategy(state) {
   const { self, enemyBases, sensors, map, directions } = state;
   // Raider: fire at an exposed enemy, otherwise breach their base.
